@@ -1,0 +1,33 @@
+name: Build Plugin
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out your plugin code
+        uses: actions/checkout@v4
+
+      - name: Check out JUCE
+        uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: 7.0.12
+          path: JUCE
+
+      - name: Configure the project
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build the plugin
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload the built VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: MdottyProEQ-Windows-VST3
+          path: build/MdottyProEQ_artefacts/Release/VST3/**
